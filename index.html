@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шифр Плейфера (Playfair Cipher)</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-chess-board"></i> Шифр Плейфера</h1>
+            <p class="subtitle">Классический полиграммный шифр с матрицей 5x5</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Левая колонка: Ввод и управление -->
+            <div class="left-column">
+                <div class="card">
+                    <h2><i class="fas fa-key"></i> Ключевое слово</h2>
+                    
+                    <div class="input-group">
+                        <label for="keyword-input">
+                            <i class="fas fa-font"></i> Введите ключевое слово:
+                        </label>
+                        <input type="text" id="keyword-input" placeholder="Например: PLAYFAIR" 
+                               value="PLAYFAIREXAMPLE">
+                        <div class="validation" id="keyword-validation">
+                            <small><i class="fas fa-check-circle"></i> Введите ключевое слово</small>
+                        </div>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="update-matrix-btn" class="btn primary">
+                            <i class="fas fa-sync-alt"></i> Обновить матрицу
+                        </button>
+                        <button id="example-btn" class="btn secondary">
+                            <i class="fas fa-lightbulb"></i> Пример
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-edit"></i> Текст</h2>
+                    
+                    <div class="input-group">
+                        <label for="input-text">
+                            <i class="fas fa-comment"></i> Введите текст для шифрования/дешифрования:
+                        </label>
+                        <textarea id="input-text" rows="4" placeholder="Введите текст на английском языке">HELLOWORLD</textarea>
+                        <div class="validation" id="text-validation">
+                            <small><i class="fas fa-check-circle"></i> Введите текст</small>
+                        </div>
+                    </div>
+                    
+                    <div class="char-counter">
+                        <span>Букв (без пробелов): <span id="letter-count">0</span></span>
+                        <span>Пар: <span id="pair-count">0</span></span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-cogs"></i> Операции</h2>
+                    
+                    <div class="button-group">
+                        <button id="encrypt-btn" class="btn success">
+                            <i class="fas fa-lock"></i> Зашифровать
+                        </button>
+                        <button id="decrypt-btn" class="btn warning">
+                            <i class="fas fa-unlock"></i> Расшифровать
+                        </button>
+                        <button id="clear-btn" class="btn danger">
+                            <i class="fas fa-trash"></i> Очистить
+                        </button>
+                    </div>
+                    
+                    <div class="format-options">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="format-output" checked>
+                            <span>Форматировать результат (пары по 2 буквы)</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="show-steps" checked>
+                            <span>Показывать шаги шифрования</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая колонка: Матрица и результат -->
+            <div class="right-column">
+                <div class="card">
+                    <h2><i class="fas fa-table"></i> Матрица Плейфера</h2>
+                    
+                    <div class="matrix-container" id="matrix-container">
+                        <!-- Матрица будет сгенерирована JavaScript -->
+                    </div>
+                    
+                    <div class="matrix-info">
+                        <p><i class="fas fa-info-circle"></i> <strong>Алфавит:</strong> 25 букв (A-Z без J, J заменяется на I)</p>
+                        <p><i class="fas fa-lightbulb"></i> <strong>Правила:</strong> Ключевое слово определяет начальное заполнение матрицы</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><i class="fas fa-file-signature"></i> Результат</h2>
+                    
+                    <div class="input-group">
+                        <label for="output-text">
+                            <i class="fas fa-file-code"></i> Результат:
+                        </label>
+                        <textarea id="output-text" rows="4" placeholder="Здесь появится результат" readonly></textarea>
+                    </div>
+                    
+                    <div class="result-actions">
+                        <button id="copy-output-btn" class="btn secondary small">
+                            <i class="fas fa-copy"></i> Копировать результат
+                        </button>
+                        <button id="swap-btn" class="btn secondary small">
+                            <i class="fas fa-exchange-alt"></i> Поменять местами
+                        </button>
+                    </div>
+                    
+                    <div class="result-stats" id="result-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Длина:</span>
+                            <span class="stat-value" id="result-length">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Пар:</span>
+                            <span class="stat-value" id="result-pairs">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card info-card">
+                    <h2><i class="fas fa-graduation-cap"></i> Как работает шифр Плейфера</h2>
+                    
+                    <div class="info-content">
+                        <p><strong>Шифр Плейфера</strong> — ручной симметричный шифр, изобретенный в 1854 году.</p>
+                        
+                        <h3><i class="fas fa-list-ol"></i> Шаги шифрования:</h3>
+                        <ol>
+                            <li>Создается матрица 5×5 с уникальными буквами алфавита (J объединена с I)</li>
+                            <li>Текст разбивается на пары букв</li>
+                            <li>Для каждой пары применяются правила:
+                                <ul>
+                                    <li><strong>Одна строка:</strong> буквы заменяются на соседние справа</li>
+                                    <li><strong>Один столбец:</strong> буквы заменяются на соседние снизу</li>
+                                    <li><strong>Прямоугольник:</strong> буквы заменяются на буквы в противоположных углах</li>
+                                </ul>
+                            </li>
+                        </ol>
+                        
+                        <h3><i class="fas fa-exclamation-circle"></i> Особенности:</h3>
+                        <ul>
+                            <li>Работает только с буквами A-Z (без J)</li>
+                            <li>Автоматически добавляет X при необходимости</li>
+                            <li>Заменяет J на I</li>
+                            <li>Дешифрование — обратный процесс</li>
+                        </ul>
+                        
+                        <div class="example">
+                            <p><strong>Пример:</strong> Ключ: "PLAYFAIR", Текст: "HELLO WORLD"</p>
+                            <p>→ Пары: HE LX LO WO RL DX → Результат: DM PR QR QK PR GK</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="notification" class="notification"></div>
+
+        <footer>
+            <p>
+                <i class="fas fa-history"></i> Шифр Плейфера (1854) • 
+                <i class="fas fa-code"></i> JavaScript реализация • 
+                <span id="status">Готов к работе</span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="playfair.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
